@@ -15,8 +15,12 @@ export const CALIBRATION_DURATION_MS = 4000;
 export const MIN_CALIBRATION_SAMPLES = 40;
 export const MIN_TRIMMED_SAMPLES = 20;
 
-export const BASELINE_EAR_FACTOR = 0.65;
-export const WARN_EAR_FACTOR = 0.8;
+/** Closed if smoothed EAR is below this fraction of the open-eye baseline.
+ *  MediaPipe eyelid landmarks rarely collapse to 0.65×, so 0.80 is the
+ *  practical "eyes shut" line. */
+export const BASELINE_EAR_FACTOR = 0.8;
+/** Not fully open (start the close timer) below this fraction of baseline. */
+export const WARN_EAR_FACTOR = 0.92;
 
 export const DEFAULT_DETECTOR_CONFIG: DetectorConfig = {
   earThreshold: 0.2,

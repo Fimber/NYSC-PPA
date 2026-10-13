@@ -114,7 +114,10 @@ export function useAlarm() {
     el.muted = false;
     el.volume = 1;
     el.loop = true;
-    if (el.currentTime > 0) el.currentTime = 0;
+    // Do not restart a clip that is already playing — live EAR updates
+    // re-render the HUD many times per second while the face is in view.
+    if (!el.paused && !el.ended) return;
+    el.currentTime = 0;
     void el.play().catch(() => {
       // If autoplay is still blocked, Start already tried to unlock.
     });

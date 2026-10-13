@@ -22,7 +22,7 @@ function median(sorted: number[]): number {
  * 2. Drop the lowest 20% (blinks during the prompt) and the highest 5%
  *    (landmark spikes).
  * 3. Take the median of what remains — robust to leftover blinks.
- * 4. earThreshold = 0.65 × baseline, warnThreshold = 0.80 × baseline.
+ * 4. earThreshold = 0.80 × baseline, warnThreshold = 0.92 × baseline.
  *
  * Returns null when there were not enough valid faces. The caller must
  * re-run calibration rather than fall back to a generic threshold.

@@ -135,21 +135,23 @@ export function DrowsinessApp() {
     wakeLock,
   ]);
 
+  const { chime, startAlarm, stopAlarm } = alarm;
+
   useEffect(() => {
     if (session !== "monitoring") {
-      alarm.stopAlarm();
+      stopAlarm();
       return;
     }
     if (state === "ALARM") {
-      alarm.startAlarm();
-      return () => alarm.stopAlarm();
+      startAlarm();
+      return () => stopAlarm();
     }
     if (state === "WARNING") {
-      alarm.chime();
+      chime();
     } else {
-      alarm.stopAlarm();
+      stopAlarm();
     }
-  }, [alarm, state, session]);
+  }, [chime, session, startAlarm, state, stopAlarm]);
 
   const monitoring = session === "monitoring";
   const calibrating = session === "calibrating" || calPhase === "retrying";

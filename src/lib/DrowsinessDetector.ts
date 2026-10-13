@@ -6,7 +6,8 @@ import type { DetectorConfig, DrowsyState } from "../types";
  *
  * AWAKE  → eyes open (smoothed EAR ≥ warnThreshold)
  * WARNING → eyes not fully open for ≥ warnDelayMs, or face missing that long
- * ALARM  → eyes fully closed for ≥ alarmDelayMs, or face missing that long
+ * ALARM  → eyes not open for ≥ alarmDelayMs (or clearly shut ≥ warnDelayMs),
+ *          or face missing that long
  *
  * One `closedSince` timestamp drives both eye-close delays so a normal blink
  * (~150–250 ms) never reaches WARNING, let alone ALARM.
@@ -69,21 +70,25 @@ export class DrowsinessDetector {
       return this.state;
     }
 
-    // Eyes are not fully open. Start a single timer used for both thresholds.
+    // Eyes are not fully open. One timer drives WARNING and ALARM so a
+    // normal blink (~150–250 ms) never crosses either delay.
+    // MediaPipe closed-eye EAR often stays above 0.65×baseline, so ALARM
+    // also fires after alarmDelayMs of *not being open* — same as no-face.
     if (this.closedSince == null) {
       this.closedSince = now;
     }
     const closedFor = now - this.closedSince;
+    const fullyClosed = this.smoothedEar < this.config.earThreshold;
 
-    if (
-      this.smoothedEar < this.config.earThreshold &&
-      closedFor >= this.config.alarmDelayMs
-    ) {
+    if (closedFor >= this.config.alarmDelayMs) {
+      this.state = "ALARM";
+    } else if (fullyClosed && closedFor >= this.config.warnDelayMs) {
+      // Clearly shut for longer than a blink — escalate without waiting
+      // the full alarm delay.
       this.state = "ALARM";
     } else if (closedFor >= this.config.warnDelayMs) {
       this.state = "WARNING";
     }
-    // else: still within a blink-length dip — hold current state (usually AWAKE)
 
     return this.state;
   }

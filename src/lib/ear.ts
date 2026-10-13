@@ -62,7 +62,9 @@ export function computeEAR(landmarks: Point2[] | null | undefined): number | nul
   const left = eyeEAR(landmarks, LEFT_EYE_EAR);
   const right = eyeEAR(landmarks, RIGHT_EYE_EAR);
   if (left == null || right == null) return null;
-  return (left + right) / 2;
+  // Min of the two eyes: MediaPipe often under-closes one lid mesh, and
+  // averaging that with a more-closed eye hides drowsiness.
+  return Math.min(left, right);
 }
 
 function connectionIndexSet(
